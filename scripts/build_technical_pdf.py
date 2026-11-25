@@ -16,6 +16,14 @@ from reportlab.graphics.shapes import Drawing, Rect, String, Line, Polygon
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT/'output/pdf/Policy_Desk_Technical_Document.pdf'
+SOURCE = ROOT/'docs/TECHNICAL_DOCUMENT.md'
+DOCUMENT_TITLE = 'Policy Desk - Technical Design and Evaluation'
+COVER_SUBTITLE = 'Technical design, implementation<br/>and measured evaluation'
+EDITION_DATE = '17 November 2026'
+HEADER_TEXT = 'POLICY DESK / TECHNICAL REFERENCE'
+COVER_DESCRIPTION = 'A source-grounded reference to the implemented internal workspace, its operating procedures, verification evidence and measured limits.'
+EXTRA_FIGURES = {}
+START_NEW_CHAPTERS = {1,6,10,16,20}
 OUT.parent.mkdir(parents=True, exist_ok=True)
 FONT = Path('C:/Windows/Fonts')
 for name, file in [('Body','segoeui.ttf'),('Bold','segoeuib.ttf'),('Mono','consola.ttf')]:
@@ -37,6 +45,8 @@ def clean(s):
 
 def rich(s):
     s=html.escape(clean(s))
+    if re.fullmatch(r'https?://[^ ]+',s):
+        return '<link href="'+s+'" color="#176A58">'+s+'</link>'
     s=re.sub(r'`([^`]+)`',r'<font name="Mono">\1</font>',s)
     s=re.sub(r'\*\*([^*]+)\*\*',r'<b>\1</b>',s)
     return s
@@ -114,33 +124,34 @@ def data_table(kind):
 def figure(path,caption):
     im=Image(str(ROOT/path)); scale=min(CW/im.imageWidth,390/im.imageHeight)
     im.drawWidth=im.imageWidth*scale;im.drawHeight=im.imageHeight*scale
-    return [im,para(caption,'Caption')]
+    return [KeepTogether([im,para(caption,'Caption')])]
 
 class Doc(BaseDocTemplate):
     def __init__(self):
-        super().__init__(str(OUT),pagesize=A4,leftMargin=50,rightMargin=50,topMargin=58,bottomMargin=52,title='Policy Desk - Technical Design and Evaluation',author='Policy Desk project',pageCompression=1)
+        super().__init__(str(OUT),pagesize=A4,leftMargin=50,rightMargin=50,topMargin=58,bottomMargin=52,title=DOCUMENT_TITLE,author='Policy Desk project',pageCompression=1)
         self.addPageTemplates(PageTemplate(id='main',frames=Frame(50,52,CW,H-110,id='body',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0),onPage=self.decorate))
     def decorate(self,canvas,doc):
         canvas.saveState()
         if doc.page>1:
-            canvas.setFont('Bold',8);canvas.setFillColor(GREEN);canvas.drawString(50,H-31,'POLICY DESK / TECHNICAL REFERENCE')
+            canvas.setFont('Bold',8);canvas.setFillColor(GREEN);canvas.drawString(50,H-31,HEADER_TEXT)
             canvas.setStrokeColor(colors.HexColor('#DCE3E1'));canvas.line(50,H-39,W-50,H-39)
-        canvas.setFont('Body',8);canvas.setFillColor(MUTED);canvas.drawString(50,29,'17 November 2026  |  Synthetic demonstration  |  Version 1.0');canvas.drawRightString(W-50,29,str(doc.page));canvas.restoreState()
+        canvas.setFont('Body',8);canvas.setFillColor(MUTED);canvas.drawString(50,29,EDITION_DATE+'  |  Synthetic demonstration  |  Version 1.0');canvas.drawRightString(W-50,29,str(doc.page));canvas.restoreState()
     def afterFlowable(self,f):
         if isinstance(f,Paragraph) and f.style.name=='Chapter' and f.getPlainText()!='Contents':
             key='chapter-'+str(self.seq.nextf('chapter'));self.canv.bookmarkPage(key);self.canv.addOutlineEntry(f.getPlainText(),key,0,False);self.notify('TOCEntry',(0,f.getPlainText(),self.page,key))
 
 def build():
-    story=[Spacer(1,85),Paragraph('POLICY DESK',ParagraphStyle('kicker',fontName='Bold',fontSize=13,textColor=GREEN,spaceAfter=24)),Paragraph('Health Insurance<br/>Pre-Authorisation Desk',ParagraphStyle('cover',fontName='Bold',fontSize=34,leading=43,textColor=INK,spaceAfter=28)),Paragraph('Technical design, implementation<br/>and measured evaluation',ParagraphStyle('subtitle',fontName='Body',fontSize=18,leading=27,textColor=MUTED,spaceAfter=35)),para('Hospital Staff  /  Claims Reviewer  /  Local AI'),Spacer(1,28),para('Version 1.0 | 17 November 2026'),para('A source-grounded reference to the implemented internal workspace, its operating procedures, verification evidence and measured limits.'),Spacer(1,35),table([['DOCUMENT BOUNDARY'],['Synthetic demonstration only. The five-minute stability run is not long-duration reliability evidence. Real clinical or insurer use has not been validated.']])[0],PageBreak(),para('Contents','Chapter')]
-    toc=TableOfContents();toc.levelStyles=[ParagraphStyle('toc',fontName='Body',fontSize=9,leading=13,spaceBefore=4,textColor=INK)];story+=[toc]
-    lines=(ROOT/'docs/TECHNICAL_DOCUMENT.md').read_text(encoding='utf-8').splitlines();i=0
+    story=[Spacer(1,85),Paragraph('POLICY DESK',ParagraphStyle('kicker',fontName='Bold',fontSize=13,textColor=GREEN,spaceAfter=24)),Paragraph('Health Insurance<br/>Pre-Authorisation Desk',ParagraphStyle('cover',fontName='Bold',fontSize=34,leading=43,textColor=INK,spaceAfter=28)),Paragraph(COVER_SUBTITLE,ParagraphStyle('subtitle',fontName='Body',fontSize=18,leading=27,textColor=MUTED,spaceAfter=35)),para('Hospital Staff  /  Claims Reviewer  /  Local AI'),Spacer(1,28),para('Version 1.0 | '+EDITION_DATE),para(COVER_DESCRIPTION),Spacer(1,35),table([['DOCUMENT BOUNDARY'],['Synthetic demonstration only. The five-minute stability run is not long-duration reliability evidence. Real clinical or insurer use has not been validated.']])[0],PageBreak(),para('Contents','Chapter')]
+    toc=TableOfContents();toc.levelStyles=[ParagraphStyle('toc',fontName='Body',fontSize=9,leading=12,spaceBefore=0,spaceAfter=0,textColor=INK)];toc.tableStyle=TableStyle([('TOPPADDING',(0,0),(-1,-1),2),('BOTTOMPADDING',(0,0),(-1,-1),2),('LEFTPADDING',(0,0),(-1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0)]);story+=[toc]
+    lines=SOURCE.read_text(encoding='utf-8').splitlines();i=0
     while i<len(lines) and not lines[i].startswith('## '):i+=1
     while i<len(lines):
         line=lines[i].strip()
         if not line:i+=1;continue
         if line.startswith('## '):
             title=line[3:]
-            start_page=bool(re.match(r'^(1|6|10|16|20)\.',title)) or title.startswith('Appendix')
+            number=re.match(r'^(\d+)\.',title)
+            start_page=bool(number and int(number.group(1)) in START_NEW_CHAPTERS) or title.startswith('Appendix')
             story.extend([PageBreak() if start_page else Spacer(1,18),para(title,'Chapter')]);i+=1;continue
         if line.startswith('### '):story.append(para(line[4:],'Subhead'));i+=1;continue
         if line.startswith('```'):
@@ -156,7 +167,15 @@ def build():
                 i+=1
             widths=None
             if len(rows[0])==3:widths=[CW*.25,CW*.38,CW*.37]
-            story.extend(table(rows,widths));continue
+            flows=table(rows,widths)
+            if len(rows)<=9 and story and isinstance(story[-1],Paragraph) and story[-1].style.name=='Subhead':
+                heading=story.pop()
+                headings=[heading]
+                if story and isinstance(story[-1],Paragraph) and story[-1].style.name=='Chapter':headings.insert(0,story.pop())
+                cells=flows[0]._content if isinstance(flows[0],KeepTogether) else [flows[0]]
+                story.append(KeepTogether(headings+cells+flows[1:]))
+            else:story.extend(flows)
+            continue
         if line.startswith('[['):
             kind=line.strip('[]')
             if kind=='architecture':story.extend(architecture())
@@ -165,10 +184,15 @@ def build():
             elif kind in ['loadtable','phasetable']:story.extend(data_table(kind))
             elif kind=='loginimage':story.extend(figure('docs/evidence/demo-login.png','Figure 4. Verified role shortcuts on the sign-in page.'))
             elif kind=='reviewerimage':
-                story.extend(figure('docs/evidence/reviewer-suggestion-approved.png','Figure 6. Reviewer summary and human decision assistance; interface overview.'))
+                flows=figure('docs/evidence/reviewer-suggestion-approved.png','Figure 6. Reviewer summary and human decision assistance; interface overview.')
+                if story and isinstance(story[-1],Paragraph) and story[-1].style.name=='Subhead':
+                    heading=story.pop();story.append(KeepTogether([heading]+flows[0]._content))
+                else:story.extend(flows)
                 evidence=json.loads((ROOT/'docs/evidence/reviewer-suggestion.json').read_text())
                 story.append(para('Verified display example: '+evidence['cases'][0]['summary']))
-            elif kind=='sampleimage':story.extend(figure('docs/evidence/sample-claim.png','Figure 5. Sample hospital request form; refer to Chapter 5 for field-level constraints.'))
+            elif kind=='sampleimage':story.extend(figure('docs/evidence/sample-claim.png','Figure 5. Sample hospital request form; see the request-contract chapter for field constraints.'))
+            elif kind in EXTRA_FIGURES:story.extend(EXTRA_FIGURES[kind]())
+            else:raise ValueError('Unknown figure marker: '+kind)
             i+=1;continue
         parts=[line];i+=1
         while i<len(lines) and lines[i].strip() and not lines[i].startswith(('#','|','```','[[')):

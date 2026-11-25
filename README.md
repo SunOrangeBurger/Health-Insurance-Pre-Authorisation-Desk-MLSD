@@ -6,6 +6,10 @@ A production-style multi-agent health insurance pre-authorisation service built 
 
 Follow **[demo.md - sequential faculty demonstration runbook](demo.md)** for individual service-start commands and **two independently controlled stages**: one personal claim review, then automated traffic only when you choose to launch it, at your selected duration and pace. It also includes all browser links, Grafana/Prometheus queries and shutdown steps.
 
+The **[extensive technical project report (PDF)](output/pdf/Policy_Desk_Project_Report.pdf)** contains 52 pages, 26 chapters and five appendices covering objectives, requirements, architecture, implementation, security, AI controls, deployment, observability, experiments, limitations and future work. Its [editable manuscript](docs/PROJECT_REPORT.md) distinguishes historical performance measurements from current functional checks and automated demonstration evidence.
+
+To rebuild the report, install the `reportlab` Python package in your documentation environment, then run `python scripts/build_project_report.py` from the repository root. The renderer uses Windows Segoe UI and Consolas fonts. Building the report does not start application services.
+
 ## Run the demos on Windows
 
 Two demo modes are available: **Usage demo** (you submit and review cases) and **Load demo** (synthetic requests and simulated reviewer actions happen automatically while you watch the dashboards). Both use real local Ollama and the same application stack.

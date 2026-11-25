@@ -1,5 +1,14 @@
 # Internal tool expansion progress
 
+## Technical project report checkpoint — 2026-11-25
+
+- Completed the extensive faculty report: 52 pages, 26 chapters and five appendices, with editable source and a reproducible PDF builder.
+- Rechecked the selected regression suite: 90 tests passed. This is a targeted suite, not a full-repository test or coverage claim.
+- Rendered and visually reviewed all 52 pages; automated text-boundary checks passed. Final artifact hash and source hashes are in `docs/evidence/project-report-qa.json`.
+- Preserved the historical performance evidence, including saturation, the unsuccessful worker-scaling comparison, and RAM-related demo failures. No new live capacity measurements were run and no project services were started for this report.
+
+The demonstration scope remains **100% complete**; this checkpoint adds documentation and verification evidence rather than a production-readiness claim.
+
 Updated: 2026-11-17 (Asia/Calcutta)
 
 **Verified completion: 100% of the user-adjusted demonstration scope.** This measures the new scope independently of the original project.

@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-25",
+  "timezone": "Asia/Calcutta",
+  "source_revision": "12cb316",
+  "passed": 90,
+  "failed": 0,
+  "duration_seconds": 6.29,
+  "test_files": [
+    "test_auth",
+    "test_cases",
+    "test_security",
+    "test_assessment",
+    "test_precedents",
+    "test_precedent_controls",
+    "test_automation",
+    "test_benchmark_guards",
+    "test_soak_report",
+    "test_queue_capacity",
+    "test_traffic_demo",
+    "test_reliability",
+    "test_validation",
+    "test_guardrails"
+  ],
+  "scope": "Selected local fixture-based regression suite; no project services started and no new real-model capacity or soak experiment.",
+  "warning": "Installed Starlette emits a python_multipart pending-deprecation warning."
+}

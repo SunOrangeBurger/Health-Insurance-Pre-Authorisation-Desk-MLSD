@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-25",
+  "source_baseline": "12cb316",
+  "pages": 52,
+  "words": 14681,
+  "sha256": "cb4d7738566ddb9c9bcdb1ce9bdb09e673ff6a4ea3c819561bd9783054b650d4",
+  "rendered_pages": 52,
+  "text_bounds_issues": [],
+  "chapters": 26,
+  "appendices": 5,
+  "contents_pages": 1,
+  "targeted_regression_passed": 90,
+  "new_live_performance_experiments": false,
+  "project_services_started": false,
+  "sources": {
+    "docs\\PROJECT_REPORT.md": "7d9371eccd58f184869bbcf8e2f472e6ab0ef62cd399e326afaf172cad8363ce",
+    "docs\\TECHNICAL_DOCUMENT.md": "63c3ed5c4cdbbbb44c7193fe2c6fd557bf3743b60813eef53239310b68b04bde",
+    "docs\\report\\PROJECT_CONTEXT.md": "0444910fafdeae22aaed837bb56cf3be2ee834952d9dfd6c56f4c1e4d489137d",
+    "docs\\report\\PROJECT_CASE_STUDIES.md": "a0924c0689d82f1c1732b36d713306aa14509b479f97b6c6ab04152f6fe970b7",
+    "scripts/build_project_report.py": "f1c7a07c99ddfb128fc350f84997066eb14973783bd0bc2d97d5150a84196a04",
+    "scripts/build_technical_pdf.py": "0502c7e2baaebd1ba0bd142770947521b64148ad05eba09f70e04eed97651ea7"
+  },
+  "visual_review": "All 52 release pages rendered with Poppler and visually reviewed; chapter/table/image grouping checked."
+}
